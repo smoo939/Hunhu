@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OMI Admin</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#f6f1ea;margin:0;color:#222}
+  header{background:#6B1E2E;color:#fff;padding:16px 20px;font-size:20px}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  label{display:block;font-weight:600;margin:12px 0 6px;font-size:18px}
+  input,textarea{width:100%;box-sizing:border-box;padding:14px;font-size:18px;border:1px solid #bbb;border-radius:8px;font-family:inherit}
+  textarea{min-height:160px}
+  button{font-size:18px;padding:14px 20px;border:0;border-radius:8px;cursor:pointer;margin-top:14px;font-weight:600}
+  .primary{background:#6B1E2E;color:#fff;width:100%}
+  .secondary{background:#ddd;color:#222}
+  .danger{background:#b3261e;color:#fff}
+  .msg{padding:12px;border-radius:8px;margin-bottom:12px;font-size:17px;display:none}
+  .ok{background:#e3f4e3;color:#1b5e20}
+  .err{background:#fde7e7;color:#b3261e}
+  .post{border-top:1px solid #eee;padding:14px 0}
+  .post img{max-width:100%;border-radius:8px;margin-top:8px}
+  .post small{color:#666}
+  .row{display:flex;gap:10px}
+  .row button{flex:1}
+  .hint{color:#666;font-size:15px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>OMI Zimbabwe: News Admin</header>
+<main>
+  <div id="msg" class="msg"></div>
+
+  <div id="login" class="card">
+    <h2>Log in</h2>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Log in</button>
+    </form>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <h2 id="formTitle">Add news</h2>
+      <form id="postForm">
+        <label for="title">Title</label>
+        <input id="title" required maxlength="150">
+        <label for="message">Message</label>
+        <textarea id="message" required></textarea>
+        <label for="image">Photo (optional)</label>
+        <input id="image" type="file" accept="image/*">
+        <div class="hint" id="imgHint">Photos up to 5 MB.</div>
+        <button id="saveBtn" class="primary" type="submit">Publish</button>
+        <button id="cancelBtn" class="secondary" type="button" style="display:none;width:100%">Cancel editing</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Published news</h2>
+      <div id="posts"></div>
+    </div>
+
+    <button class="secondary" id="logoutBtn" type="button">Log out</button>
+  </div>
+</main>
+
+<script>
+const API = "https://oblates-auth-backend.onrender.com";
+let token = sessionStorage.getItem("token");
+let editingId = null;
+const $ = (id) => document.getElementById(id);
+
+function show(text, ok) {
+  const m = $("msg");
+  m.textContent = text;
+  m.className = "msg " + (ok ? "ok" : "err");
+  m.style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+function screen() {
+  $("login").style.display = token ? "none" : "block";
+  $("app").style.display = token ? "block" : "none";
+  if (token) loadPosts();
+}
+
+function logout() {
+  token = null;
+  sessionStorage.removeItem("token");
+  screen();
+}
+
+async function api(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({}, opts.headers, { Authorization: "Bearer " + token });
+  const r = await fetch(API + path, opts);
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { logout(); throw new Error("Please log in again."); }
+  if (!r.ok) throw new Error(d.error || "Something went wrong.");
+  return d;
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button");
+  btn.disabled = true;
+  btn.textContent = "Logging in... (can take a minute)";
+  try {
+    const r = await fetch(API + "/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("email").value.trim(), password: $("password").value })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Login failed");
+    token = d.token;
+    sessionStorage.setItem("token", token);
+    $("msg").style.display = "none";
+    screen();
+  } catch (err) {
+    show(err.message, false);
+  }
+  btn.disabled = false;
+  btn.textContent = "Log in";
+});
+
+function resetForm() {
+  editingId = null;
+  $("postForm").reset();
+  $("formTitle").textContent = "Add news";
+  $("saveBtn").textContent = "Publish";
+  $("cancelBtn").style.display = "none";
+  $("imgHint").textContent = "Photos up to 5 MB.";
+}
+
+$("cancelBtn").addEventListener("click", resetForm);
+$("logoutBtn").addEventListener("click", logout);
+
+$("postForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const file = $("image").files[0];
+  if (file && file.size > 5 * 1024 * 1024) { show("That photo is too big. Please use one under 5 MB.", false); return; }
+  const btn = $("saveBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+  const fd = new FormData();
+  fd.append("title", $("title").value.trim());
+  fd.append("message", $("message").value.trim());
+  if (file) fd.append("image", file);
+  const wasEditing = !!editingId;
+  try {
+    await api(wasEditing ? "/posts/" + editingId : "/posts", { method: wasEditing ? "PUT" : "POST", body: fd });
+    show(wasEditing ? "Changes saved." : "Published! It is now on the website.", true);
+    resetForm();
+    loadPosts();
+  } catch (err) {
+    show(err.message, false);
+    btn.textContent = wasEditing ? "Save changes" : "Publish";
+  }
+  btn.disabled = false;
+});
+
+function startEdit(p) {
+  editingId = p.id;
+  $("title").value = p.title;
+  $("message").value = p.message;
+  $("image").value = "";
+  $("formTitle").textContent = "Edit news";
+  $("saveBtn").textContent = "Save changes";
+  $("cancelBtn").style.display = "block";
+  $("imgHint").textContent = "Leave the photo empty to keep the current one.";
+  window.scrollTo(0, 0);
+}
+
+async function del(p) {
+  if (!confirm("Delete \"" + p.title + "\"? This cannot be undone.")) return;
+  try {
+    await api("/posts/" + p.id, { method: "DELETE" });
+    show("Deleted.", true);
+    loadPosts();
+  } catch (err) {
+    show(err.message, false);
+  }
+}
+
+async function loadPosts() {
+  const box = $("posts");
+  box.textContent = "Loading...";
+  try {
+    const r = await fetch(API + "/posts");
+    const list = await r.json();
+    box.textContent = "";
+    if (!list.length) { box.textContent = "No news yet."; return; }
+    list.forEach((p) => {
+      const div = document.createElement("div");
+      div.className = "post";
+      const h = document.createElement("strong");
+      h.textContent = p.title;
+      const s = document.createElement("small");
+      s.textContent = " · " + new Date(p.created_at).toLocaleDateString();
+      const t = document.createElement("p");
+      t.textContent = p.message.length > 140 ? p.message.slice(0, 140) + "..." : p.message;
+      div.append(h, s, t);
+      if (p.image_url) {
+        const i = document.createElement("img");
+        i.src = p.image_url;
+        i.alt = "";
+        div.append(i);
+      }
+      const row = document.createElement("div");
+      row.className = "row";
+      const eb = document.createElement("button");
+      eb.className = "secondary";
+      eb.textContent = "Edit";
+      eb.onclick = () => startEdit(p);
+      const db = document.createElement("button");
+      db.className = "danger";
+      db.textContent = "Delete";
+      db.onclick = () => del(p);
+      row.append(eb, db);
+      div.append(row);
+      box.append(div);
+    });
+  } catch (err) {
+    box.textContent = "Could not load the news.";
+  }
+}
+
+screen();
+</script>
+</body>
+  </html>
