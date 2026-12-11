@@ -6,35 +6,43 @@
 <meta name="robots" content="noindex">
 <title>OMI Admin</title>
 <style>
+  *{box-sizing:border-box}
   body{font-family:Arial,sans-serif;background:#f6f1ea;margin:0;color:#222}
   header{background:#6B1E2E;color:#fff;padding:16px 20px;font-size:20px}
-  main{max-width:640px;margin:0 auto;padding:16px}
-  .card{background:#fff;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-  label{display:block;font-weight:600;margin:12px 0 6px;font-size:18px}
-  input,textarea{width:100%;box-sizing:border-box;padding:14px;font-size:18px;border:1px solid #bbb;border-radius:8px;font-family:inherit}
-  textarea{min-height:160px}
-  button{font-size:18px;padding:14px 20px;border:0;border-radius:8px;cursor:pointer;margin-top:14px;font-weight:600}
-  .primary{background:#6B1E2E;color:#fff;width:100%}
+  main{max-width:680px;margin:0 auto;padding:16px 16px 120px}
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  label{display:block;font-weight:600;margin:10px 0 6px;font-size:17px}
+  input[type=text],input[type=email],input[type=password],textarea{width:100%;padding:13px;font-size:17px;border:1px solid #bbb;border-radius:8px;font-family:inherit}
+  textarea{min-height:130px}
+  button{font-size:17px;padding:13px 18px;border:0;border-radius:8px;cursor:pointer;font-weight:600}
+  .primary{background:#6B1E2E;color:#fff;width:100%;margin-top:12px}
   .secondary{background:#ddd;color:#222}
-  .danger{background:#b3261e;color:#fff}
+  .small{font-size:14px;padding:8px 12px;margin-top:6px}
   .msg{padding:12px;border-radius:8px;margin-bottom:12px;font-size:17px;display:none}
-  .ok{background:#e3f4e3;color:#1b5e20}
-  .err{background:#fde7e7;color:#b3261e}
-  .post{border-top:1px solid #eee;padding:14px 0}
-  .post img{max-width:100%;border-radius:8px;margin-top:8px}
-  .post small{color:#666}
-  .row{display:flex;gap:10px}
-  .row button{flex:1}
-  .hint{color:#666;font-size:15px;margin-top:6px}
+  .ok{background:#e3f4e3;color:#1b5e20}.err{background:#fde7e7;color:#b3261e}.info{background:#e3eefc;color:#1a4a8a}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tabs button{flex:1;background:#e8dfd2;color:#222}
+  .tabs button.on{background:#6B1E2E;color:#fff}
+  h2.sec{font-size:19px;margin:24px 0 8px;color:#6B1E2E;border-bottom:2px solid #6B1E2E;padding-bottom:4px}
+  .block{background:#f3ebe0;border-left:4px solid #6B1E2E;border-radius:6px;padding:8px 10px;margin:16px 0 4px;font-weight:600}
+  .block label,.hide{display:flex;gap:10px;align-items:center;font-weight:600;font-size:16px;margin:6px 0 0}
+  .hide input{width:22px;height:22px}
+  .field{margin:14px 0}
+  .changed{border-left:4px solid #f59e0b;padding-left:8px}
+  .hint{color:#666;font-size:15px}
+  img.prev{max-width:100%;max-height:200px;border-radius:8px;display:block;margin:6px 0;background:#ddd}
+  #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:10px 16px;display:none;gap:10px;align-items:center}
+  #bar button{flex:1;margin:0}
+  .gone{display:none!important}
 </style>
 </head>
 <body>
-<header>OMI Zimbabwe: News Admin</header>
+<header>OMI Zimbabwe: Website Admin</header>
 <main>
   <div id="msg" class="msg"></div>
 
   <div id="login" class="card">
-    <h2>Log in</h2>
+    <h2 style="margin-top:0">Log in</h2>
     <form id="loginForm">
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="username" required>
@@ -44,194 +52,324 @@
     </form>
   </div>
 
-  <div id="app" style="display:none">
-    <div class="card">
-      <h2 id="formTitle">Add news</h2>
-      <form id="postForm">
-        <label for="title">Title</label>
-        <input id="title" required maxlength="150">
-        <label for="message">Message</label>
-        <textarea id="message" required></textarea>
-        <label for="image">Photo (optional)</label>
-        <input id="image" type="file" accept="image/*">
-        <div class="hint" id="imgHint">Photos up to 5 MB.</div>
-        <button id="saveBtn" class="primary" type="submit">Publish</button>
-        <button id="cancelBtn" class="secondary" type="button" style="display:none;width:100%">Cancel editing</button>
-      </form>
+  <div id="app" class="gone">
+    <div class="tabs">
+      <button type="button" id="tabHome" class="on">Home page</button>
+      <button type="button" id="tabDaily">Daily Inspirations</button>
     </div>
-
-    <div class="card">
-      <h2>Published news</h2>
-      <div id="posts"></div>
-    </div>
-
-    <button class="secondary" id="logoutBtn" type="button">Log out</button>
+    <p class="hint">Change any words or photos below, then tap <b>Save changes</b> at the bottom. To remove a photo or a whole part of the page, tick its box. You can always tap "Use original" to go back.</p>
+    <p class="hint">
+      <a href="./index.html" target="_blank">See home page</a> ·
+      <a href="./daily-inspirations.html" target="_blank">See Daily Inspirations</a>
+    </p>
+    <div id="form-home"></div>
+    <div id="form-daily" class="gone"></div>
+    <button class="secondary" id="logoutBtn" type="button" style="margin-top:20px">Log out</button>
   </div>
 </main>
 
+<div id="bar"><button class="primary" id="saveBtn" type="button">Save changes</button></div>
+
 <script>
 const API = "https://oblates-auth-backend.onrender.com";
-let token = sessionStorage.getItem("token");
-let editingId = null;
+const PAGES = {
+  home:  { file: "./index.html", box: "form-home", tab: "tabHome" },
+  daily: { file: "./daily-inspirations.html", box: "form-daily", tab: "tabDaily" }
+};
+let token = null;
+try { token = sessionStorage.getItem("token"); } catch (e) {}
 const $ = (id) => document.getElementById(id);
+const editors = {};   // page -> { saved, fields, dirty }
+let current = "home";
 
-function show(text, ok) {
+function show(text, type) {
   const m = $("msg");
+  if (!text) { m.style.display = "none"; return; }
   m.textContent = text;
-  m.className = "msg " + (ok ? "ok" : "err");
+  m.className = "msg " + (type || "info");
   m.style.display = "block";
   window.scrollTo(0, 0);
 }
 
-function screen() {
-  $("login").style.display = token ? "none" : "block";
-  $("app").style.display = token ? "block" : "none";
-  if (token) loadPosts();
+function authHeaders(json) {
+  const h = { Authorization: "Bearer " + token };
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+}
+
+// Retries a few times because the free server can take up to a minute to wake up.
+async function api(path, opts, tries) {
+  tries = tries || 4;
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(API + path, opts);
+      if (r.status >= 502 && r.status <= 504) throw new Error("waking");
+      return r;
+    } catch (e) {
+      last = e;
+      if (i < tries - 1) {
+        show("The server is waking up. Please wait a moment…", "info");
+        await new Promise((res) => setTimeout(res, 12000));
+      }
+    }
+  }
+  throw last;
 }
 
 function logout() {
   token = null;
-  sessionStorage.removeItem("token");
-  screen();
+  try { sessionStorage.removeItem("token"); } catch (e) {}
+  location.reload();
 }
 
-async function api(path, opts) {
-  opts = opts || {};
-  opts.headers = Object.assign({}, opts.headers, { Authorization: "Bearer " + token });
-  const r = await fetch(API + path, opts);
-  const d = await r.json().catch(() => ({}));
-  if (r.status === 401) { logout(); throw new Error("Please log in again."); }
-  if (!r.ok) throw new Error(d.error || "Something went wrong.");
-  return d;
+function screen() {
+  $("login").classList.toggle("gone", !!token);
+  $("app").classList.toggle("gone", !token);
+  if (token) openPage(current);
 }
 
+/* ---------- login ---------- */
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector("button");
   btn.disabled = true;
-  btn.textContent = "Logging in... (can take a minute)";
+  btn.textContent = "Logging in… (can take a minute)";
   try {
-    const r = await fetch(API + "/login", {
+    const r = await api("/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: $("email").value.trim(), password: $("password").value })
     });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Login failed");
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.token) throw new Error(d.error || "Login failed");
     token = d.token;
-    sessionStorage.setItem("token", token);
-    $("msg").style.display = "none";
+    try { sessionStorage.setItem("token", token); } catch (err) {}
+    show("");
     screen();
   } catch (err) {
-    show(err.message, false);
+    show(err.message === "waking" || err.message === "Failed to fetch" ? "The server is still waking up. Wait a minute and try again." : err.message, "err");
   }
   btn.disabled = false;
   btn.textContent = "Log in";
 });
-
-function resetForm() {
-  editingId = null;
-  $("postForm").reset();
-  $("formTitle").textContent = "Add news";
-  $("saveBtn").textContent = "Publish";
-  $("cancelBtn").style.display = "none";
-  $("imgHint").textContent = "Photos up to 5 MB.";
-}
-
-$("cancelBtn").addEventListener("click", resetForm);
-$("logoutBtn").addEventListener("click", logout);
-
-$("postForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const file = $("image").files[0];
-  if (file && file.size > 5 * 1024 * 1024) { show("That photo is too big. Please use one under 5 MB.", false); return; }
-  const btn = $("saveBtn");
-  btn.disabled = true;
-  btn.textContent = "Saving...";
-  const fd = new FormData();
-  fd.append("title", $("title").value.trim());
-  fd.append("message", $("message").value.trim());
-  if (file) fd.append("image", file);
-  const wasEditing = !!editingId;
-  try {
-    await api(wasEditing ? "/posts/" + editingId : "/posts", { method: wasEditing ? "PUT" : "POST", body: fd });
-    show(wasEditing ? "Changes saved." : "Published! It is now on the website.", true);
-    resetForm();
-    loadPosts();
-  } catch (err) {
-    show(err.message, false);
-    btn.textContent = wasEditing ? "Save changes" : "Publish";
-  }
-  btn.disabled = false;
+$("logoutBtn").addEventListener("click", () => {
+  if (anyDirty() && !confirm("You have unsaved changes. Log out anyway?")) return;
+  logout();
 });
 
-function startEdit(p) {
-  editingId = p.id;
-  $("title").value = p.title;
-  $("message").value = p.message;
-  $("image").value = "";
-  $("formTitle").textContent = "Edit news";
-  $("saveBtn").textContent = "Save changes";
-  $("cancelBtn").style.display = "block";
-  $("imgHint").textContent = "Leave the photo empty to keep the current one.";
-  window.scrollTo(0, 0);
-}
+/* ---------- editor ---------- */
+function norm(s) { return (s || "").replace(/\s+/g, " ").trim(); }
 
-async function del(p) {
-  if (!confirm("Delete \"" + p.title + "\"? This cannot be undone.")) return;
-  try {
-    await api("/posts/" + p.id, { method: "DELETE" });
-    show("Deleted.", true);
-    loadPosts();
-  } catch (err) {
-    show(err.message, false);
+function defaultText(el) {
+  if (el.getAttribute("data-mode") === "textnode") {
+    for (let n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && n.nodeValue.trim()) return norm(n.nodeValue);
+    }
+    return "";
   }
+  const c = el.cloneNode(true);
+  c.querySelectorAll("br").forEach((b) => b.replaceWith(" "));
+  return norm(c.textContent);
 }
 
-async function loadPosts() {
-  const box = $("posts");
-  box.textContent = "Loading...";
-  try {
-    const r = await fetch(API + "/posts");
-    const list = await r.json();
-    box.textContent = "";
-    if (!list.length) { box.textContent = "No news yet."; return; }
-    list.forEach((p) => {
-      const div = document.createElement("div");
-      div.className = "post";
-      const h = document.createElement("strong");
-      h.textContent = p.title;
-      const s = document.createElement("small");
-      s.textContent = " · " + new Date(p.created_at).toLocaleDateString();
-      const t = document.createElement("p");
-      t.textContent = p.message.length > 140 ? p.message.slice(0, 140) + "..." : p.message;
-      div.append(h, s, t);
-      if (p.image_url) {
-        const i = document.createElement("img");
-        i.src = p.image_url;
-        i.alt = "";
-        div.append(i);
+function anyDirty() { return Object.values(editors).some((e) => e.dirty); }
+
+function savedValue(ed, f) {
+  if (f.kind === "hide") return ed.saved[f.key + "~hide"] === "1" ? "1" : "";
+  return typeof ed.saved[f.key] === "string" ? ed.saved[f.key] : f.def;
+}
+function valueOf(f) {
+  if (f.kind === "hide") return f.el.checked ? "1" : "";
+  return f.el.value;
+}
+
+function touched(ed) {
+  ed.dirty = ed.fields.some((f) => valueOf(f) !== savedValue(ed, f));
+  ed.fields.forEach((f) => f.wrap && f.wrap.classList.toggle("changed", valueOf(f) !== savedValue(ed, f)));
+  updateBar();
+}
+function updateBar() { $("bar").style.display = editors[current] && editors[current].dirty ? "flex" : "none"; }
+
+function addHide(ed, parent, key, text) {
+  const l = document.createElement("label");
+  l.className = "hide";
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = ed.saved[key + "~hide"] === "1";
+  cb.onchange = () => touched(ed);
+  l.append(cb, document.createTextNode(text));
+  parent.appendChild(l);
+  ed.fields.push({ key, kind: "hide", el: cb, wrap: l });
+}
+
+function addText(ed, parent, el) {
+  const key = el.getAttribute("data-edit");
+  const def = defaultText(el);
+  const wrap = document.createElement("div");
+  wrap.className = "field";
+  const lab = document.createElement("label");
+  lab.textContent = el.getAttribute("data-label") || "Text";
+  const long = def.length > 60;
+  const input = document.createElement(long ? "textarea" : "input");
+  if (!long) input.type = "text";
+  input.value = typeof ed.saved[key] === "string" ? ed.saved[key] : def;
+  input.oninput = () => touched(ed);
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "secondary small";
+  reset.textContent = "Use original words";
+  reset.onclick = () => { input.value = def; touched(ed); };
+  wrap.append(lab, input, reset);
+  parent.appendChild(wrap);
+  ed.fields.push({ key, kind: "text", def, el: input, wrap });
+}
+
+function addImage(ed, parent, el) {
+  const key = el.getAttribute("data-edit");
+  const def = el.getAttribute("src") || "";
+  const wrap = document.createElement("div");
+  wrap.className = "field";
+  const lab = document.createElement("label");
+  lab.textContent = el.getAttribute("data-label") || "Image";
+  const url = document.createElement("input");
+  url.type = "hidden";
+  url.value = typeof ed.saved[key] === "string" ? ed.saved[key] : def;
+  const prev = document.createElement("img");
+  prev.className = "prev";
+  prev.src = url.value;
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = "image/*";
+  const st = document.createElement("div");
+  st.className = "hint";
+  file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { st.textContent = "That photo is too big. Please use one under 5 MB."; return; }
+    st.textContent = "Uploading…";
+    try {
+      const fd = new FormData();
+      fd.append("image", f);
+      const r = await api("/content/upload", { method: "POST", headers: authHeaders(false), body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Upload failed");
+      url.value = d.url;
+      prev.src = d.url;
+      st.textContent = "Photo ready. Tap Save changes at the bottom.";
+      touched(ed);
+    } catch (e) {
+      st.textContent = "Could not upload: " + e.message;
+    }
+  };
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "secondary small";
+  reset.textContent = "Use original photo";
+  reset.onclick = () => { url.value = def; prev.src = def; touched(ed); };
+  wrap.append(lab, prev, file, st, reset);
+  addHide(ed, wrap, key, "Remove this photo from the page");
+  parent.appendChild(wrap);
+  ed.fields.push({ key, kind: "img", def, el: url, wrap });
+}
+
+function build(ed, doc, box) {
+  box.innerHTML = "";
+  let card = box;
+  (function walk(node) {
+    for (const el of node.children) {
+      if (el.hasAttribute("data-section")) {
+        const h = document.createElement("h2");
+        h.className = "sec";
+        h.textContent = el.getAttribute("data-section");
+        box.appendChild(h);
+        card = document.createElement("div");
+        card.className = "card";
+        box.appendChild(card);
       }
-      const row = document.createElement("div");
-      row.className = "row";
-      const eb = document.createElement("button");
-      eb.className = "secondary";
-      eb.textContent = "Edit";
-      eb.onclick = () => startEdit(p);
-      const db = document.createElement("button");
-      db.className = "danger";
-      db.textContent = "Delete";
-      db.onclick = () => del(p);
-      row.append(eb, db);
-      div.append(row);
-      box.append(div);
-    });
-  } catch (err) {
-    box.textContent = "Could not load the news.";
-  }
+      if (el.hasAttribute("data-block")) {
+        const b = document.createElement("div");
+        b.className = "block";
+        const kind = el.getAttribute("data-block-kind");
+        const name = el.getAttribute("data-block-label") || el.getAttribute("data-block");
+        b.appendChild(document.createTextNode(({ section: "Whole section: ", card: "Card: ", tab: "Menu tab: " }[kind] || "Part: ") + name));
+        addHide(ed, b, el.getAttribute("data-block"), "Hide this from the page");
+        card.appendChild(b);
+      }
+      if (el.hasAttribute("data-edit")) {
+        if (el.getAttribute("data-kind") === "img") addImage(ed, card, el);
+        else addText(ed, card, el);
+        if (el.getAttribute("data-mode") !== "textnode") continue;
+      }
+      walk(el);
+    }
+  })(doc.body);
 }
 
+async function openPage(name) {
+  if (!PAGES[name]) return;
+  current = name;
+  Object.keys(PAGES).forEach((p) => {
+    $(PAGES[p].box).classList.toggle("gone", p !== name);
+    $(PAGES[p].tab).classList.toggle("on", p === name);
+  });
+  updateBar();
+  if (editors[name]) return;
+  const ed = (editors[name] = { saved: {}, fields: [], dirty: false, loading: true });
+  show("Loading…", "info");
+  try {
+    const [hr, dr] = await Promise.all([
+      fetch(PAGES[name].file + "?v=" + Date.now()),
+      api("/content?page=" + name)
+    ]);
+    const html = await hr.text();
+    ed.saved = dr.ok ? await dr.json() : {};
+    build(ed, new DOMParser().parseFromString(html, "text/html"), $(PAGES[name].box));
+    ed.loading = false;
+    show("");
+  } catch (e) {
+    delete editors[name];
+    show("Could not load this page. Check your internet and tap the tab again.", "err");
+  }
+}
+$("tabHome").onclick = () => openPage("home");
+$("tabDaily").onclick = () => openPage("daily");
+
+$("saveBtn").onclick = async () => {
+  const name = current, ed = editors[name];
+  if (!ed) return;
+  const changes = {};
+  for (const f of ed.fields) {
+    const now = valueOf(f);
+    if (now === savedValue(ed, f)) continue;
+    if (f.kind === "hide") changes[f.key + "~hide"] = now === "1" ? "1" : null;
+    else changes[f.key] = now === f.def ? null : now;
+  }
+  if (!Object.keys(changes).length) { ed.dirty = false; updateBar(); return; }
+  const btn = $("saveBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+  try {
+    const r = await api("/content", { method: "PUT", headers: authHeaders(true), body: JSON.stringify({ page: name, changes }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 403) {
+      try { sessionStorage.removeItem("token"); } catch (e) {}
+      throw new Error("You were logged out or this account is not allowed to edit. Please log in again.");
+    }
+    if (!r.ok) throw new Error(d.error || "Could not save.");
+    ed.saved = d;
+    touched(ed);
+    show("Saved! The website will show your changes within a minute.", "ok");
+  } catch (e) {
+    show(e.message === "waking" || e.message === "Failed to fetch" ? "Could not reach the server. Try again in a minute." : e.message, "err");
+  }
+  btn.disabled = false;
+  btn.textContent = "Save changes";
+};
+
+window.addEventListener("beforeunload", (e) => { if (anyDirty()) { e.preventDefault(); e.returnValue = ""; } });
 screen();
 </script>
 </body>
-  </html>
+</html>
+
